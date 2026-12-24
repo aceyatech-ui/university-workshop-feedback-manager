@@ -65,7 +65,7 @@ export default function HomePage() {
   }, [entries, storageReady]);
 
   const greatCount = useMemo(
-    () => entries.filter((entry) => /\\bgreat\\b/i.test(entry.message)).length,
+    () => entries.filter((entry) => /\bgreat\b/i.test(entry.message)).length,
     [entries],
   );
 
