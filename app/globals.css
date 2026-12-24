@@ -12,7 +12,7 @@
   --muted: #71809a;
   --line: #e7edf5;
   --surface: #ffffff;
-  --canvas: #f7f9fc;
+  --canvas: #ffffff;
 }
 
 * { box-sizing: border-box; }
@@ -212,6 +212,33 @@ td strong { color: #354965; font-size: 10px; }
 .message-cell { min-width: 220px; max-width: 380px; line-height: 1.55; }
 .delete-button { border: 1px solid #e6ebf2; background: white; color: #9a5360; font-size: 9px; padding: 6px 8px; border-radius: 3px; }
 .delete-button:hover { background: #fff6f7; border-color: #e8cbd0; }
+.edit-field {
+  width: 100%;
+  min-width: 100px;
+  border: 1px solid #cbd9eb;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 2px;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 10px;
+  outline: none;
+}
+.edit-field:focus { border-color: var(--blue-600); box-shadow: 0 0 0 2px #eaf2fc; }
+.edit-message { min-height: 76px; resize: vertical; line-height: 1.5; }
+.row-actions { white-space: nowrap; }
+.edit-button, .save-button {
+  border: 1px solid #d8e2ef;
+  background: #ffffff;
+  color: var(--blue-800);
+  border-radius: 2px;
+  padding: 6px 8px;
+  font-size: 9px;
+  margin: 0 4px 4px 0;
+}
+.edit-button:hover { background: #f2f7fd; }
+.save-button { background: var(--blue-800); border-color: var(--blue-800); color: #ffffff; }
+.save-button:hover { background: var(--blue-950); }
 .page-footer { color: #a2adbb; font-size: 9px; text-align: center; padding: 29px 0 0; letter-spacing: .2px; }
 .page-footer span { margin: 0 5px; color: #c1cad5; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
