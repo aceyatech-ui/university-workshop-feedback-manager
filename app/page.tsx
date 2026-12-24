@@ -40,6 +40,10 @@ export default function HomePage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [notice, setNotice] = useState("");
   const [storageReady, setStorageReady] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editWorkshop, setEditWorkshop] = useState("");
+  const [editAttendee, setEditAttendee] = useState("");
+  const [editMessage, setEditMessage] = useState("");
 
   useEffect(() => {
     try {
@@ -103,6 +107,44 @@ export default function HomePage() {
   function handleDelete(entryId: string) {
     setEntries((currentEntries) => currentEntries.filter((entry) => entry.id !== entryId));
     setNotice("Feedback entry deleted.");
+  }
+
+  function startEditing(entry: FeedbackEntry) {
+    setEditingId(entry.id);
+    setEditWorkshop(entry.workshop);
+    setEditAttendee(entry.attendee === "Anonymous" ? "" : entry.attendee);
+    setEditMessage(entry.message);
+    setNotice("");
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setEditWorkshop("");
+    setEditAttendee("");
+    setEditMessage("");
+  }
+
+  function saveEditedFeedback(entryId: string) {
+    const cleanedMessage = cleanFeedback(editMessage);
+    if (!editWorkshop.trim() || !cleanedMessage) {
+      setNotice("Workshop name and feedback message cannot be empty.");
+      return;
+    }
+
+    setEntries((currentEntries) =>
+      currentEntries.map((entry) =>
+        entry.id === entryId
+          ? {
+              ...entry,
+              workshop: editWorkshop.trim(),
+              attendee: editAttendee.trim() || "Anonymous",
+              message: cleanedMessage,
+            }
+          : entry,
+      ),
+    );
+    cancelEditing();
+    setNotice("Feedback updated successfully.");
   }
 
   return (
@@ -308,11 +350,51 @@ export default function HomePage() {
                       <tbody>
                         {visibleEntries.map((entry) => (
                           <tr key={entry.id}>
-                            <td><strong>{entry.attendee}</strong></td>
-                            <td>{entry.workshop}</td>
-                            <td className="message-cell">{entry.message}</td>
-                            <td>{formatDate(entry.submittedAt)}</td>
-                            <td><button className="delete-button" onClick={() => handleDelete(entry.id)} aria-label={`Delete feedback from ${entry.attendee}`}>Delete</button></td>
+                            {editingId === entry.id ? (
+                              <>
+                                <td>
+                                  <input
+                                    className="edit-field"
+                                    aria-label="Student name"
+                                    value={editAttendee}
+                                    onChange={(event) => setEditAttendee(event.target.value)}
+                                    placeholder="Anonymous"
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    className="edit-field"
+                                    aria-label="Workshop name"
+                                    value={editWorkshop}
+                                    onChange={(event) => setEditWorkshop(event.target.value)}
+                                  />
+                                </td>
+                                <td className="message-cell">
+                                  <textarea
+                                    className="edit-field edit-message"
+                                    aria-label="Feedback message"
+                                    value={editMessage}
+                                    onChange={(event) => setEditMessage(event.target.value)}
+                                  />
+                                </td>
+                                <td>{formatDate(entry.submittedAt)}</td>
+                                <td className="row-actions">
+                                  <button className="save-button" onClick={() => saveEditedFeedback(entry.id)}>Save</button>
+                                  <button className="edit-button" onClick={cancelEditing}>Cancel</button>
+                                </td>
+                              </>
+                            ) : (
+                              <>
+                                <td><strong>{entry.attendee}</strong></td>
+                                <td>{entry.workshop}</td>
+                                <td className="message-cell">{entry.message}</td>
+                                <td>{formatDate(entry.submittedAt)}</td>
+                                <td className="row-actions">
+                                  <button className="edit-button" onClick={() => startEditing(entry)}>Edit</button>
+                                  <button className="delete-button" onClick={() => handleDelete(entry.id)} aria-label={`Delete feedback from ${entry.attendee}`}>Delete</button>
+                                </td>
+                              </>
+                            )}
                           </tr>
                         ))}
                       </tbody>
