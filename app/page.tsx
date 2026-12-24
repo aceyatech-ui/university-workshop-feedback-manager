@@ -39,6 +39,7 @@ export default function HomePage() {
   const [activeView, setActiveView] = useState<"overview" | "feedback">("overview");
   const [searchTerm, setSearchTerm] = useState("");
   const [notice, setNotice] = useState("");
+  const [storageReady, setStorageReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -48,12 +49,16 @@ export default function HomePage() {
       }
     } catch {
       setNotice("Saved feedback could not be loaded in this browser.");
+    } finally {
+      setStorageReady(true);
     }
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(storageKey, JSON.stringify(entries));
-  }, [entries]);
+    if (storageReady) {
+      window.localStorage.setItem(storageKey, JSON.stringify(entries));
+    }
+  }, [entries, storageReady]);
 
   const greatCount = useMemo(
     () => entries.filter((entry) => entry.message.toLowerCase().includes("great")).length,
